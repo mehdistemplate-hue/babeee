@@ -1,0 +1,449 @@
+<!doctype html>
+<!--
+  index.html
+  Single-file scroll-based birthday site (Home / Designs / Scrapbook / Messages)
+  Palette based on provided image:
+    Chocolate Brown  #380516
+    Café Au Lait     #A3835F
+    Medium Jungle    #16302B
+    Rich Black       #02110C
+    Chinese White    #E0E0E0
+
+  PLACEHOLDERS:
+    - HERO message: replace <h1 class="hero-title"> and the paragraphs in #home
+    - DESIGNS: images/design01.jpg ... design20.jpg (16:9 recommended)
+    - SCRAPBOOK: images/slide01.jpg ... slide15.jpg
+    - You can edit captions inside .slide-caption elements.
+
+  To use:
+    1. Save as index.html
+    2. Create images/ folder and add the placeholder images
+    3. Open in modern desktop browser for best experience
+-->
+
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Happy Birthday — [Her Name]</title>
+
+  <!-- Modern simple fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --chocolate: #380516;
+      --cafe: #A3835F;
+      --jungle: #16302B;
+      --rich: #02110C;
+      --ivory: #E0E0E0;
+      --muted: rgba(224,224,224,0.78);
+      --bg: linear-gradient(180deg, #07100f 0%, #0f0b0b 100%);
+      --ease: cubic-bezier(.2,.9,.25,1);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:var(--bg);color:var(--ivory);-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+    body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial;line-height:1.45}
+    a{color:inherit;text-decoration:none}
+
+    /* App shell */
+    .site{min-height:100vh;display:flex;flex-direction:column}
+
+    /* Header - fixed, visible always */
+    header {
+      position:fixed;top:12px;left:12px;right:12px;height:64px;z-index:220;
+      display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-radius:12px;
+      background:linear-gradient(180deg, rgba(2,17,12,0.64), rgba(22,18,18,0.14));
+      box-shadow:0 6px 28px rgba(0,0,0,0.6);
+    }
+    .brand{font-weight:600;letter-spacing:0.02em}
+    .brand small{display:block;font-size:12px;color:var(--muted);font-weight:300;margin-top:2px}
+    nav.nav{display:flex;gap:14px;align-items:center}
+    nav.nav a{padding:8px 10px;border-radius:8px;color:var(--ivory);font-weight:500;opacity:0.92}
+    nav.nav a:hover{background:rgba(255,255,255,0.02);transform:translateY(-3px)}
+    .btn-primary{background:linear-gradient(90deg,var(--cafe),#bb8b67);padding:8px 14px;border-radius:999px;color:#06110e;font-weight:600}
+
+    /* Views container */
+    main{margin-top:92px}
+
+    /* HOME (longer, scroll-worthy) */
+    #home{padding:48px 20px 120px;max-width:1100px;margin:0 auto}
+    .hero{
+      display:grid;grid-template-columns:1fr;gap:22px;align-items:start;
+      padding:48px;border-radius:12px;background:linear-gradient(180deg, rgba(22,18,18,0.25), rgba(2,17,12,0.06));
+      box-shadow:0 20px 60px rgba(0,0,0,0.55);
+    }
+    .hero-title{font-size:clamp(2rem,5vw,3.2rem);margin:0;color:var(--ivory);font-weight:600}
+    .hero-intro{color:var(--muted);font-size:1.05rem;margin-top:6px}
+    .hero-text{margin-top:18px;color:var(--muted);font-size:1rem;max-width:880px}
+    .cta-row{margin-top:22px;display:flex;gap:12px;align-items:center}
+
+    /* subtle parallax orb */
+    .orb{
+      position:absolute;right:6%;top:8%;width:420px;height:420px;border-radius:50%;filter:blur(64px);opacity:0.12;pointer-events:none;
+      background:radial-gradient(circle at 30% 30%, var(--cafe), transparent 60%);
+      transform:translateZ(0);
+    }
+
+    /* DESIGNS: section with stacked full-viewport slides that scroll vertically */
+    #designs{position:relative;padding:0;margin:0}
+    .designs-wrapper{width:100%;overflow:hidden}
+    .design-slide{
+      height:100vh;min-height:560px;display:flex;align-items:center;justify-content:center;position:relative;
+      transition:opacity 560ms var(--ease), transform 560ms var(--ease);
+      opacity:0;transform:scale(1.02);
+    }
+    .design-slide.in-view{opacity:1;transform:scale(1)}
+    .design-slide img{width:100%;height:100%;object-fit:cover;display:block}
+
+    /* end prompt */
+    .design-end{
+      position:relative;height:80vh;display:flex;align-items:center;justify-content:center;
+      background:linear-gradient(180deg, rgba(2,17,12,0.45), rgba(8,12,10,0.15));
+      color:var(--ivory);text-align:center;padding:40px;
+    }
+    .design-end .goto-scrap{
+      margin-top:18px;padding:12px 18px;border-radius:999px;background:linear-gradient(90deg,var(--cafe),#b88b66);color:var(--rich);font-weight:600;cursor:pointer
+    }
+
+    /* SCRAPBOOK: stacked sections that fade as you scroll a bit shorter than full-screen */
+    #scrapbook{padding:40px 20px 120px;background:linear-gradient(180deg, rgba(2,17,12,0.02), transparent)}
+    .scrap-page{margin:28px auto;border-radius:12px;overflow:hidden;max-width:980px;background:#07110f;box-shadow:0 22px 60px rgba(0,0,0,0.6);transition:transform 420ms var(--ease), opacity 420ms var(--ease);opacity:0;transform:translateY(18px)}
+    .scrap-page.in-view{opacity:1;transform:translateY(0)}
+    .scrap-media{height:54vh;min-height:340px;background:#000}
+    .scrap-media img{width:100%;height:100%;object-fit:cover;display:block}
+    .scrap-body{padding:18px;color:var(--muted)}
+    .scrap-title{color:var(--ivory);font-weight:600;margin-bottom:8px}
+
+    /* MESSAGES area */
+    #messages{padding:48px 20px 120px}
+    .msg-card{max-width:820px;margin:0 auto;padding:20px;border-radius:12px;background:linear-gradient(180deg, rgba(2,17,12,0.18), rgba(2,17,12,0.06));box-shadow:0 18px 48px rgba(0,0,0,0.5)}
+    input,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--ivory);margin-top:10px}
+    .save-row{display:flex;gap:12px;align-items:center;margin-top:12px}
+
+    /* small footer */
+    footer{padding:28px 12px;text-align:center;color:var(--muted);font-size:0.9rem}
+
+    /* responsive */
+    @media (max-width:1000px){
+      header{left:10px;right:10px}
+      .hero{padding:28px}
+      .design-end{height:60vh}
+      .scrap-media{height:40vh}
+    }
+    @media (max-width:640px){
+      .hero-title{font-size:1.6rem}
+      body{font-size:15px}
+    }
+
+    /* performance hints */
+    .design-slide, .scrap-page { will-change: opacity, transform; }
+  </style>
+</head>
+<body>
+
+  <div class="site">
+    <header>
+      <div class="brand">[Her Name] <small>Happy Birthday</small></div>
+      <nav class="nav" aria-label="Main">
+        <a href="#home">Home</a>
+        <a href="#designs">Designs</a>
+        <a href="#scrapbook">Scrapbook</a>
+        <a href="#messages" class="btn-primary">Leave a Wish</a>
+      </nav>
+    </header>
+
+    <main>
+      <!-- HERO / HOME (scrollable, longer) -->
+      <section id="home" aria-label="Home">
+        <div class="orb" aria-hidden="true"></div>
+        <div class="hero">
+          <div class="hero-content">
+            <h1 class="hero-title">[YOUR CONGRATULATORY MESSAGE HERE — replace this]</h1>
+            <p class="hero-intro">[Short subtitle / date — replace when ready]</p>
+            <div class="hero-text">
+              <!-- Add as many paragraphs as you want; this area is intentionally longer/scrollable -->
+              <p>[Paragraph 1 placeholder — write your heartfelt message here. You can paste long text or multiple paragraphs.]</p>
+              <p>[Paragraph 2 placeholder — continue the story, memory, or notes. This section is scroll-ready and will create a nice lead into the Designs gallery below.]</p>
+              <p>[Paragraph 3 placeholder — add more lines if you want the home view to feel long and cinematic.]</p>
+            </div>
+
+            <div class="cta-row">
+              <a href="#designs" class="btn-primary">View the Designs</a>
+              <a href="#scrapbook" style="color:var(--ivory);align-self:center">Or go straight to the Scrapbook</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DESIGNS: vertical full-screen images (20) -->
+      <section id="designs" aria-label="Designs">
+        <div class="designs-wrapper" id="designsWrapper">
+          <!-- Each .design-slide must contain an <img> pointing to images/designXX.jpg -->
+          <!-- Replace the images in images/design01.jpg ... images/design20.jpg -->
+          <div class="design-slide" data-src="images/design01.jpg"><img src="images/design01.jpg" alt=""></div>
+          <div class="design-slide" data-src="images/design02.jpg"><img src="images/design02.jpg" alt=""></div>
+          <div class="design-slide" data-src="images/design03.jpg"><img src="images/design03.jpg" alt=""></div>
+          <div class="design-slide" data-src="images/design04.jpg"><img src="images/design04.jpg" alt=""></div>
+          <div class="design-slide" data-src="images/design05.jpg"><img src="images/design05.jpg" alt=""></div>
+          <div class="design-slide" data-src="images/design06.jpg"><img src="images/design06.jpg" alt=""></div>
+          <div class="design-slide" data-src="images/design07.jpg"><img src="images/design07.jpg" alt=""></div>
+          <div class="design-slide" data-src="images/design08.jpg"><img src="images/design08.jpg" alt=""></div>
+          <div class="design-slide" data-src="images/design09.jpg"><img src="images/design09.jpg" alt=""></div>
+          <div class="design-slide" data-src="images/design10.jpg"><img src="images/design10.jpg" alt=""></div>
+          <div class="design-slide" data-src="images/design11.jpg"><img src="images/design11.jpg" alt=""></div>
+          <div class="design-slide" data-src="images/design12.jpg"><img src="images/design12.jpg" alt=""></div>
+          <div class="design-slide" data-src="images/design13.jpg"><img src="images/design13.jpg" alt=""></div>
+          <div class="design-slide" data-src="images/design14.jpg"><img src="images/design14.jpg" alt=""></div>
+          <div class="design-slide" data-src="images/design15.jpg"><img src="images/design15.jpg" alt=""></div>
+          <div class="design-slide" data-src="images/design16.jpg"><img src="images/design16.jpg" alt=""></div>
+          <div class="design-slide" data-src="images/design17.jpg"><img src="images/design17.jpg" alt=""></div>
+          <div class="design-slide" data-src="images/design18.jpg"><img src="images/design18.jpg" alt=""></div>
+          <div class="design-slide" data-src="images/design19.jpg"><img src="images/design19.jpg" alt=""></div>
+          <div class="design-slide" data-src="images/design20.jpg"><img src="images/design20.jpg" alt=""></div>
+
+          <!-- End-of-designs prompt -->
+          <div class="design-end">
+            <div>
+              <h2 style="margin:0;font-size:1.8rem">Turn the page — the Scrapbook awaits</h2>
+              <p style="color:var(--muted);margin-top:8px">A ribbon of memories compiled especially for you.</p>
+              <div style="margin-top:18px">
+                <a class="goto-scrap" href="#scrapbook">Open the Scrapbook 💌</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCRAPBOOK: 15 pages (scroll-based; fade in) -->
+      <section id="scrapbook" aria-label="Scrapbook">
+        <!-- Replace images/slide01.jpg ... slide15.jpg -->
+        <div class="scrap-page" data-src="images/slide01.jpg">
+          <div class="scrap-media"><img src="images/slide01.jpg" alt=""></div>
+          <div class="scrap-body"><div class="scrap-title">[Memory Title 1]</div><div class="slide-caption">[Short note or quote — replace]</div></div>
+        </div>
+
+        <div class="scrap-page" data-src="images/slide02.jpg">
+          <div class="scrap-media"><img src="images/slide02.jpg" alt=""></div>
+          <div class="scrap-body"><div class="scrap-title">[Memory Title 2]</div><div class="slide-caption">[Short note or quote]</div></div>
+        </div>
+
+        <div class="scrap-page" data-src="images/slide03.jpg">
+          <div class="scrap-media"><img src="images/slide03.jpg" alt=""></div>
+          <div class="scrap-body"><div class="scrap-title">[Memory Title 3]</div><div class="slide-caption">[Short note or quote]</div></div>
+        </div>
+
+        <div class="scrap-page" data-src="images/slide04.jpg">
+          <div class="scrap-media"><img src="images/slide04.jpg" alt=""></div>
+          <div class="scrap-body"><div class="scrap-title">[Memory Title 4]</div><div class="slide-caption">[Short note or quote]</div></div>
+        </div>
+
+        <div class="scrap-page" data-src="images/slide05.jpg">
+          <div class="scrap-media"><img src="images/slide05.jpg" alt=""></div>
+          <div class="scrap-body"><div class="scrap-title">[Memory Title 5]</div><div class="slide-caption">[Short note or quote]</div></div>
+        </div>
+
+        <div class="scrap-page" data-src="images/slide06.jpg">
+          <div class="scrap-media"><img src="images/slide06.jpg" alt=""></div>
+          <div class="scrap-body"><div class="scrap-title">[Memory Title 6]</div><div class="slide-caption">[Short note or quote]</div></div>
+        </div>
+
+        <div class="scrap-page" data-src="images/slide07.jpg">
+          <div class="scrap-media"><img src="images/slide07.jpg" alt=""></div>
+          <div class="scrap-body"><div class="scrap-title">[Memory Title 7]</div><div class="slide-caption">[Short note or quote]</div></div>
+        </div>
+
+        <div class="scrap-page" data-src="images/slide08.jpg">
+          <div class="scrap-media"><img src="images/slide08.jpg" alt=""></div>
+          <div class="scrap-body"><div class="scrap-title">[Memory Title 8]</div><div class="slide-caption">[Short note or quote]</div></div>
+        </div>
+
+        <div class="scrap-page" data-src="images/slide09.jpg">
+          <div class="scrap-media"><img src="images/slide09.jpg" alt=""></div>
+          <div class="scrap-body"><div class="scrap-title">[Memory Title 9]</div><div class="slide-caption">[Short note or quote]</div></div>
+        </div>
+
+        <div class="scrap-page" data-src="images/slide10.jpg">
+          <div class="scrap-media"><img src="images/slide10.jpg" alt=""></div>
+          <div class="scrap-body"><div class="scrap-title">[Memory Title 10]</div><div class="slide-caption">[Short note or quote]</div></div>
+        </div>
+
+        <div class="scrap-page" data-src="images/slide11.jpg">
+          <div class="scrap-media"><img src="images/slide11.jpg" alt=""></div>
+          <div class="scrap-body"><div class="scrap-title">[Memory Title 11]</div><div class="slide-caption">[Short note or quote]</div></div>
+        </div>
+
+        <div class="scrap-page" data-src="images/slide12.jpg">
+          <div class="scrap-media"><img src="images/slide12.jpg" alt=""></div>
+          <div class="scrap-body"><div class="scrap-title">[Memory Title 12]</div><div class="slide-caption">[Short note or quote]</div></div>
+        </div>
+
+        <div class="scrap-page" data-src="images/slide13.jpg">
+          <div class="scrap-media"><img src="images/slide13.jpg" alt=""></div>
+          <div class="scrap-body"><div class="scrap-title">[Memory Title 13]</div><div class="slide-caption">[Short note or quote]</div></div>
+        </div>
+
+        <div class="scrap-page" data-src="images/slide14.jpg">
+          <div class="scrap-media"><img src="images/slide14.jpg" alt=""></div>
+          <div class="scrap-body"><div class="scrap-title">[Memory Title 14]</div><div class="slide-caption">[Short note or quote]</div></div>
+        </div>
+
+        <div class="scrap-page" data-src="images/slide15.jpg">
+          <div class="scrap-media"><img src="images/slide15.jpg" alt=""></div>
+          <div class="scrap-body"><div class="scrap-title">[Memory Title 15]</div><div class="slide-caption">[Short note or quote]</div></div>
+        </div>
+
+      </section>
+
+      <!-- Messages section -->
+      <section id="messages" aria-label="Messages">
+        <div class="msg-card">
+          <h2 style="margin:0 0 6px 0;font-weight:600">Leave a Wish</h2>
+          <p style="margin:0 0 12px;color:var(--muted)">Messages stored in your browser (localStorage) in this local version.</p>
+          <input id="wishName" placeholder="Your name (optional)">
+          <textarea id="wishText" rows="5" placeholder="Write a short message..."></textarea>
+          <div class="save-row">
+            <button id="saveWish" class="btn-primary">Save Message</button>
+            <div id="savedList" style="color:var(--muted)"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer>
+      <div style="opacity:0.85">&copy; <span id="year"></span> [Your Name] • Made with ♥</div>
+    </footer>
+  </div>
+
+  <script>
+    // year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    /* ---------- Intersection observers for smooth in-view animations ---------- */
+    (function(){
+      // Design slides: full-screen fade-in when entering viewport
+      const designSlides = document.querySelectorAll('.design-slide');
+      const scrapPages = document.querySelectorAll('.scrap-page');
+
+      const obsOpts = { root: null, rootMargin: '0px', threshold: 0.55 };
+
+      const obs = new IntersectionObserver((entries)=>{
+        entries.forEach(e=>{
+          if(e.isIntersecting) e.target.classList.add('in-view');
+          else e.target.classList.remove('in-view');
+        });
+      }, obsOpts);
+
+      designSlides.forEach(s=>obs.observe(s));
+      scrapPages.forEach(p=>obs.observe(p));
+    })();
+
+    /* ---------- Preload images for smoother transitions ---------- */
+    (function preload(){
+      const sel = [].slice.call(document.querySelectorAll('[data-src]'));
+      sel.forEach(el=>{
+        const url = el.getAttribute('data-src') || (el.querySelector('img') && el.querySelector('img').src);
+        if(url){
+          const i = new Image();
+          i.src = url;
+        }
+      });
+    })();
+
+    /* ---------- Smooth "end of gallery" button behavior ---------- */
+    (function(){
+      // "Open the Scrapbook" anchor already links to #scrapbook; enhance by focusing and a small offset
+      const goto = document.querySelectorAll('.goto-scrap');
+      goto.forEach(g=>{
+        g.addEventListener('click', (e)=>{
+          // allow default smooth scroll
+          // after scroll, focus first scrap page
+          setTimeout(()=> {
+            const first = document.querySelector('.scrap-page');
+            if(first) first.scrollIntoView({behavior:'smooth',block:'start'});
+          }, 60);
+        });
+      });
+    })();
+
+    /* ---------- Local messages (localStorage) ---------- */
+    (function(){
+      const LS = 'hb_wishes_v1';
+      const btn = document.getElementById('saveWish');
+      const name = document.getElementById('wishName');
+      const text = document.getElementById('wishText');
+      const box = document.getElementById('savedList');
+
+      function render(){
+        const raw = localStorage.getItem(LS);
+        const arr = raw ? JSON.parse(raw) : [];
+        if(!arr.length){ box.innerHTML = '<small style="color:var(--muted)">No messages yet.</small>'; return; }
+        box.innerHTML = arr.slice(0,5).map(m=>`<div style="margin-bottom:8px"><strong style="color:var(--ivory)">${escapeHtml(m.name||'Anonymous')}</strong><div style="color:var(--muted);font-size:0.92rem">${escapeHtml(m.text)}</div></div>`).join('');
+      }
+      btn.addEventListener('click', (e)=>{
+        e.preventDefault();
+        const t = text.value.trim();
+        if(!t) return alert('Please write a short message first.');
+        const arr = JSON.parse(localStorage.getItem(LS) || '[]');
+        arr.unshift({name: name.value.trim(), text: t, t: Date.now()});
+        localStorage.setItem(LS, JSON.stringify(arr.slice(0,50)));
+        name.value = ''; text.value = '';
+        render();
+      });
+      function escapeHtml(s){ return String(s).replace(/[&<>"']/g,(m)=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;', "'":'&#39;'}[m])); }
+      render();
+    })();
+
+    /* ---------- Minor parallax on orb for desktop (rAF) ---------- */
+    (function(){
+      const orb = document.querySelector('.orb');
+      if(!orb) return;
+      let lastY = window.scrollY;
+      let ticking = false;
+      function onScroll(){
+        lastY = window.scrollY;
+        if(!ticking){
+          window.requestAnimationFrame(()=> {
+            const y = lastY * 0.08; // subtle
+            orb.style.transform = `translateY(${y}px)`;
+            ticking = false;
+          });
+          ticking = true;
+        }
+      }
+      // only enable on non-touch large screens
+      if('ontouchstart' in window || window.innerWidth < 900) return;
+      window.addEventListener('scroll', onScroll, {passive:true});
+    })();
+
+    /* ---------- UX: smooth anchor link offset to account for header ---------- */
+    (function(){
+      const headerH = document.querySelector('header').offsetHeight + 12;
+      // intercept anchor clicks to adjust offset
+      document.addEventListener('click', (e)=>{
+        const a = e.target.closest('a[href^="#"]');
+        if(!a) return;
+        const hash = a.getAttribute('href');
+        if(hash === '#' || hash === '') return;
+        const el = document.querySelector(hash);
+        if(!el) return;
+        e.preventDefault();
+        const top = el.getBoundingClientRect().top + window.scrollY - headerH - 14;
+        window.scrollTo({top, behavior:'smooth'});
+      });
+    })();
+
+    /* ---------- Accessibility: keyboard nav shortcuts ---------- */
+    (function(){
+      document.addEventListener('keydown', (e)=>{
+        // H = home, D = designs, S = scrapbook, M = messages
+        if(e.key.toLowerCase() === 'h') document.querySelector('a[href="#home"]').click();
+        if(e.key.toLowerCase() === 'd') document.querySelector('a[href="#designs"]').click();
+        if(e.key.toLowerCase() === 's') document.querySelector('a[href="#scrapbook"]').click();
+        if(e.key.toLowerCase() === 'm') document.querySelector('a[href="#messages"]').click();
+      });
+    })();
+  </script>
+</body>
+</html>
